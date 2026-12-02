@@ -1,0 +1,66 @@
+<script>
+(() => {
+    // Streamlit 1.67 renders these menus in portals outside the history table.
+    // Translate the labels without replacing the menu items or their event handlers.
+    if (window.historyMenuRussian) return;
+    window.historyMenuRussian = true;
+
+    const labels = new Map(Object.entries({
+        "Dataframe column menu": "Меню столбца",
+        "Copy column name": "Скопировать название столбца",
+        "Sort ascending": "По возрастанию",
+        "Sort descending": "По убыванию",
+        "Statistics": "Статистика",
+        "Statistics unavailable": "Статистика недоступна",
+        "Autosize": "Подобрать ширину",
+        "Pin column": "Закрепить столбец",
+        "Unpin column": "Открепить столбец",
+        "Hide column": "Скрыть столбец",
+        "Select all": "Выбрать все",
+        "Format": "Формат",
+        "No data": "Нет данных",
+        "Based on sample": "По выборке",
+        "Values": "Значения",
+        "Empty": "Пустые",
+        "Distinct": "Уникальные",
+        "Minimum length": "Мин. длина",
+        "Maximum length": "Макс. длина",
+        "Average length": "Средняя длина",
+        "Minimum": "Минимум",
+        "25th percentile": "25-й процентиль",
+        "Median": "Медиана",
+        "75th percentile": "75-й процентиль",
+        "Maximum": "Максимум",
+        "Average": "Среднее",
+        "Standard deviation": "Стандартное отклонение",
+        "Range": "Диапазон",
+        "number": "Число",
+        "text": "Текст",
+    }));
+    const menus = ["stDataFrameColumnMenu", "stDataFrameStatisticsMenu", "stDataFrameColumnVisibilityMenu"]
+        .map(id => `[data-testid="${id}"]`).join(",");
+
+    function translateMenus() {
+        for (const menu of document.querySelectorAll(menus)) {
+            menu.lang = "ru";
+            const walker = document.createTreeWalker(menu, NodeFilter.SHOW_TEXT);
+            while (walker.nextNode()) {
+                const node = walker.currentNode;
+                const translated = labels.get(node.data.trim());
+                if (translated) node.data = translated;
+            }
+            for (const element of menu.querySelectorAll("[aria-label], [title]")) {
+                for (const attribute of ["aria-label", "title"]) {
+                    const translated = labels.get(element.getAttribute(attribute));
+                    if (translated) element.setAttribute(attribute, translated);
+                }
+            }
+        }
+    }
+
+    new MutationObserver(translateMenus).observe(document.body, {
+        subtree: true, childList: true, characterData: true,
+    });
+    translateMenus();
+})();
+</script>
